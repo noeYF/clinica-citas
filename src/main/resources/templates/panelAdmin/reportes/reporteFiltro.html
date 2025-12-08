@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Filtrado - Policlínico NSSC</title>
+    <style>
+        /* Estilos generales */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            padding: 20px;
+            background: white;
+            color: #333;
+        }
+
+        /* Ocultar botón al imprimir */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                padding: 0;
+            }
+        }
+
+        /* Header del reporte */
+        .report-header {
+            text-align: center;
+            border-bottom: 3px solid #2d7a4f;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .report-title {
+            font-size: 28px;
+            color: #2d7a4f;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .report-subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .report-date {
+            font-size: 14px;
+            color: #999;
+        }
+
+        /* Botón de imprimir */
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            background: #2d7a4f;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(45, 122, 79, 0.3);
+            transition: all 0.3s;
+        }
+
+        .print-button:hover {
+            background: #1a5c37;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(45, 122, 79, 0.4);
+        }
+
+        /* Filtros aplicados */
+        .filters-section {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+
+        .filters-title {
+            font-size: 18px;
+            color: #2d7a4f;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .filter-item {
+            display: inline-block;
+            margin-right: 20px;
+            margin-bottom: 10px;
+        }
+
+        .filter-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .filter-value {
+            color: #333;
+            margin-left: 5px;
+        }
+
+        /* Sección */
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #2d7a4f;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Tabla de citas */
+        .citas-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .citas-table th,
+        .citas-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .citas-table th {
+            background: #f5f5f5;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .citas-table tr:hover {
+            background: #f9f9f9;
+        }
+
+        /* Estados de citas */
+        .estado-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .estado-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .estado-atendida {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .estado-cancelada {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Resumen de estadísticas */
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            color: #2d7a4f;
+            font-weight: bold;
+        }
+
+        /* Mensaje sin resultados */
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        /* Footer */
+        .report-footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón de imprimir (no se imprime) -->
+    <button class="print-button no-print" onclick="window.print()">
+        🖨️ Imprimir / PDF
+    </button>
+
+    <!-- Header del reporte -->
+    <div class="report-header">
+        <div class="report-logo">🏥</div>
+        <h1 class="report-title">Policlínico NSSC</h1>
+        <h2 class="report-subtitle">Reporte de Citas Filtrado</h2>
+        <p class="report-date">
+            Fecha de generación: <span th:text="${#temporals.format(#temporals.createNow(), 'dd/MM/yyyy HH:mm')}"></span>
+        </p>
+    </div>
+
+    <!-- Filtros aplicados -->
+    <div class="filters-section">
+        <div class="filters-title">🔍 Filtros Aplicados</div>
+        <div>
+            <div class="filter-item" th:if="${fechaInicio != null and !fechaInicio.isEmpty()}">
+                <span class="filter-label">Fecha Inicio:</span>
+                <span class="filter-value" th:text="${fechaInicio}">-</span>
+            </div>
+            <div class="filter-item" th:if="${fechaFin != null and !fechaFin.isEmpty()}">
+                <span class="filter-label">Fecha Fin:</span>
+                <span class="filter-value" th:text="${fechaFin}">-</span>
+            </div>
+            <div class="filter-item" th:if="${doctor != null and !doctor.isEmpty()}">
+                <span class="filter-label">Doctor:</span>
+                <span class="filter-value" th:text="${doctor}">-</span>
+            </div>
+            <div class="filter-item" th:if="${especialidad != null and !especialidad.isEmpty()}">
+                <span class="filter-label">Especialidad:</span>
+                <span class="filter-value" th:text="${especialidad}">-</span>
+            </div>
+            <div class="filter-item" th:if="${(fechaInicio == null or fechaInicio.isEmpty()) and (fechaFin == null or fechaFin.isEmpty()) and (doctor == null or doctor.isEmpty()) and (especialidad == null or especialidad.isEmpty())}">
+                <span class="filter-value">Sin filtros aplicados - Mostrando todas las citas</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de citas -->
+    <div class="section">
+        <h3 class="section-title">📋 Detalle de Citas</h3>
+
+        <div th:if="${citas != null and !citas.isEmpty()}">
+            <table class="citas-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Paciente</th>
+                        <th>Doctor</th>
+                        <th>Especialidad</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="cita : ${citas}">
+                        <td th:text="${cita.idCita}">-</td>
+                        <td>
+                            <span th:if="${cita.paciente != null and cita.paciente.persona != null}"
+                                  th:text="${cita.paciente.persona.nombre + ' ' + cita.paciente.persona.apellido}">-</span>
+                            <span th:unless="${cita.paciente != null and cita.paciente.persona != null}">Sin información</span>
+                        </td>
+                        <td>
+                            <span th:if="${cita.doctor != null and cita.doctor.persona != null}"
+                                  th:text="${cita.doctor.persona.nombre + ' ' + cita.doctor.persona.apellido}">-</span>
+                            <span th:unless="${cita.doctor != null and cita.doctor.persona != null}">Sin información</span>
+                        </td>
+                        <td>
+                            <span th:if="${cita.doctor != null and cita.doctor.especialidad != null}"
+                                  th:text="${cita.doctor.especialidad.nombreEspecialidad}">-</span>
+                            <span th:unless="${cita.doctor != null and cita.doctor.especialidad != null}">-</span>
+                        </td>
+                        <td th:text="${cita.fecha != null ? #temporals.format(cita.fecha, 'dd/MM/yyyy') : '-'}">-</td>
+                        <td th:text="${cita.hora != null ? #temporals.format(cita.hora, 'HH:mm') : '-'}">-</td>
+                        <td>
+                            <span class="estado-badge"
+                                  th:classappend="${cita.estado == 'PENDIENTE' ? 'estado-pendiente' : (cita.estado == 'ATENDIDA' ? 'estado-atendida' : 'estado-cancelada')}"
+                                  th:text="${cita.estado}">-</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div th:if="${citas == null or citas.isEmpty()}" class="no-results">
+            No se encontraron citas con los filtros aplicados
+        </div>
+    </div>
+
+    <!-- Resumen de estadísticas -->
+    <div class="section">
+        <h3 class="section-title">📊 Resumen Estadístico</h3>
+        <div class="stats-summary">
+            <div class="stat-item">
+                <div class="stat-label">Total de Citas</div>
+                <div class="stat-number" th:text="${totalCitas}">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Pendientes</div>
+                <div class="stat-number" th:text="${citasPendientes}">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Atendidas</div>
+                <div class="stat-number" th:text="${citasAtendidas}">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Canceladas</div>
+                <div class="stat-number" th:text="${citasCanceladas}">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Tasa de Atención</div>
+                <div class="stat-number" th:text="${totalCitas > 0 ? #numbers.formatDecimal((citasAtendidas * 100.0 / totalCitas), 1, 2) + '%' : '0%'}">0%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="report-footer">
+        <p>Este reporte fue generado automáticamente por el Sistema de Gestión del Policlínico NSSC</p>
+        <p>© 2025 Policlínico NSSC - Todos los derechos reservados</p>
+    </div>
+</body>
+</html>

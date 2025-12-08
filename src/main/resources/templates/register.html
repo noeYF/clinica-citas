@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policlínico - Registro</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- Left Side -->
+        <div class="left-side">
+            <a th:href="@{/login}" class="back-arrow">←</a>
+
+            <div class="brand-section">
+                <h1 class="brand-title">Somos una gran familia<br><span class="highlight">a tu servicio</span></h1>
+            </div>
+
+            <div class="doctors-placeholder">
+                👨‍⚕️👩‍⚕️👨‍⚕️👩‍⚕️👨‍⚕️
+            </div>
+
+            <div class="logo-section">
+                <div class="logo-circle">🏥</div>
+                <div class="logo-text">
+                    <div class="logo-title">Nuestra Señora del</div>
+                    <div class="logo-subtitle">Sagrado Corazón</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side -->
+        <div class="right-side">
+            <div class="clinic-badge">
+                <div class="badge-circle"></div>
+                <span class="badge-text">Policlinico</span>
+            </div>
+
+            <div class="form-container">
+                <h2>Regístrate</h2>
+
+                <!-- Error Messages -->
+                <div th:if="${error}" class="alert alert-error">
+                    <div class="alert-title">Error en el Registro</div>
+                    <div th:text="${error}">Error en el formulario</div>
+                </div>
+
+                <!-- Success Message -->
+                <div th:if="${success}" class="alert alert-success">
+                    <div class="alert-title">¡Registro Exitoso!</div>
+                    <div th:text="${success}">Tu cuenta ha sido creada</div>
+                    <div style="margin-top: 1rem;">
+                        <a th:href="@{/login}" class="submit-btn" style="display: inline-block; text-decoration: none; text-align: center;">Ir a Iniciar Sesión</a>
+                    </div>
+                </div>
+
+                <form th:action="@{/register}" method="post" id="registerForm" th:if="${success == null}">
+                    <div class="form-group">
+                        <label for="tipoDocumento">Tipo de Documento</label>
+                        <select id="tipoDocumento" name="tipoDocumento" required>
+                            <option value="DNI" selected>DNI</option>
+                            <option value="EXT">Extranjero</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dni">Número de Documento</label>
+                        <input type="text"
+                               id="dni"
+                               name="dni"
+                               placeholder="Nro de documento"
+                               pattern="[0-9]{8,12}"
+                               maxlength="12"
+                               th:value="${dni}"
+                               required>
+                        <small id="dniError" class="text-danger" style="display: none; color: #c62828;"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nombre">Nombre</label>
+                        <input type="text"
+                               id="nombre"
+                               name="nombre"
+                               placeholder="Juan"
+                               pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{2,25}"
+                               maxlength="25"
+                               th:value="${nombre}"
+                               required>
+                        <small style="color: #666; font-size: 0.85rem;">Solo letras, 2-25 caracteres</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="apellido">Apellidos</label>
+                        <input type="text"
+                               id="apellido"
+                               name="apellido"
+                               placeholder="García Pérez"
+                               pattern="[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{2,25}"
+                               maxlength="25"
+                               th:value="${apellido}"
+                               required>
+                        <small style="color: #666; font-size: 0.85rem;">Solo letras, 2-25 caracteres</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="correo">Correo Electrónico</label>
+                        <input type="email"
+                               id="correo"
+                               name="correo"
+                               placeholder="correo@ejemplo.com"
+                               maxlength="50"
+                               th:value="${correo}"
+                               required>
+                        <small id="correoError" class="text-danger" style="display: none; color: #c62828;"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="celular">Celular (Opcional)</label>
+                        <input type="text"
+                               id="celular"
+                               name="celular"
+                               placeholder="987654321"
+                               pattern="[0-9]{9}"
+                               maxlength="9"
+                               th:value="${celular}">
+                        <small style="color: #666; font-size: 0.85rem;">9 dígitos</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contrasena">Contraseña</label>
+                        <input type="password"
+                               id="contrasena"
+                               name="contrasena"
+                               placeholder="Contraseña segura"
+                               minlength="8"
+                               required>
+                        <ul class="password-requirements" id="passwordRequirements">
+                            <li id="req-length">Mínimo 8 caracteres</li>
+                            <li id="req-uppercase">Al menos una mayúscula</li>
+                            <li id="req-number">Al menos un número</li>
+                        </ul>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirmar Contraseña</label>
+                        <input type="password"
+                               id="confirmPassword"
+                               name="confirmPassword"
+                               placeholder="Confirmar contraseña"
+                               minlength="8"
+                               required>
+                        <small id="passwordMatchError" style="display: none; color: #c62828;">Las contraseñas no coinciden</small>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="submitBtn">Registrar</button>
+
+                    <div class="register-link">
+                        ¿Ya tienes cuenta? <a th:href="@{/login}">Inicia sesión aquí</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Format DNI input to accept only numbers
+        const dniInput = document.getElementById('dni');
+        const tipoDocumento = document.getElementById('tipoDocumento');
+
+        dniInput.addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+            validateDNI();
+        });
+
+        tipoDocumento.addEventListener('change', function() {
+            validateDNI();
+        });
+
+        function validateDNI() {
+            const tipo = tipoDocumento.value;
+            const dni = dniInput.value;
+            const error = document.getElementById('dniError');
+
+            if (tipo === 'DNI' && dni.length > 0 && dni.length !== 8) {
+                error.textContent = 'El DNI debe tener exactamente 8 dígitos';
+                error.style.display = 'block';
+                dniInput.classList.add('error');
+                return false;
+            } else if (tipo === 'EXT' && dni.length > 0 && (dni.length < 8 || dni.length > 12)) {
+                error.textContent = 'El documento debe tener entre 8 y 12 dígitos';
+                error.style.display = 'block';
+                dniInput.classList.add('error');
+                return false;
+            } else {
+                error.style.display = 'none';
+                dniInput.classList.remove('error');
+                return true;
+            }
+        }
+
+        // Format celular input
+        document.getElementById('celular').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+        });
+
+        // Password validation
+        const passwordInput = document.getElementById('contrasena');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+
+        passwordInput.addEventListener('input', validatePassword);
+        confirmPasswordInput.addEventListener('input', validatePasswordMatch);
+
+        function validatePassword() {
+            const password = passwordInput.value;
+            const requirements = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                number: /[0-9]/.test(password)
+            };
+
+            document.getElementById('req-length').className = requirements.length ? 'valid' : 'invalid';
+            document.getElementById('req-uppercase').className = requirements.uppercase ? 'valid' : 'invalid';
+            document.getElementById('req-number').className = requirements.number ? 'valid' : 'invalid';
+
+            return requirements.length && requirements.uppercase && requirements.number;
+        }
+
+        function validatePasswordMatch() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            const error = document.getElementById('passwordMatchError');
+
+            if (confirmPassword && password !== confirmPassword) {
+                error.style.display = 'block';
+                confirmPasswordInput.classList.add('error');
+                return false;
+            } else {
+                error.style.display = 'none';
+                confirmPasswordInput.classList.remove('error');
+                return true;
+            }
+        }
+
+        // Form validation on submit
+        document.getElementById('registerForm')?.addEventListener('submit', function(e) {
+            if (!validateDNI() || !validatePassword() || !validatePasswordMatch()) {
+                e.preventDefault();
+                alert('Por favor, corrija los errores en el formulario antes de continuar.');
+            }
+        });
+
+        // Validate email format
+        const emailInput = document.getElementById('correo');
+        emailInput?.addEventListener('blur', function() {
+            const email = emailInput.value;
+            const error = document.getElementById('correoError');
+
+            if (email && !email.includes('@')) {
+                error.textContent = 'El correo debe contener @';
+                error.style.display = 'block';
+                emailInput.classList.add('error');
+            } else {
+                error.style.display = 'none';
+                emailInput.classList.remove('error');
+            }
+        });
+    </script>
+</body>
+</html>

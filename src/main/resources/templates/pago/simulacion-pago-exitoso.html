@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago Exitoso - Policlínico</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 50px;
+            text-align: center;
+        }
+        .icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: checkmark 0.8s ease;
+        }
+        @keyframes checkmark {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        h1 {
+            color: #155724;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .badge-simulacion {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+        }
+        .details-box {
+            background: #d4edda;
+            border: 2px solid #c3e6cb;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        .details-box h3 {
+            color: #155724;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #c3e6cb;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: #155724;
+            font-weight: 600;
+        }
+        .detail-value {
+            color: #333;
+        }
+        .cip-box {
+            background: white;
+            border: 2px dashed #28a745;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #28a745;
+            letter-spacing: 2px;
+        }
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            box-shadow: 0 5px 20px rgba(17, 153, 142, 0.4);
+            transform: scale(1.05);
+        }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 8px;
+            text-align: left;
+        }
+        .note p {
+            color: #856404;
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <span class="badge-simulacion">🧪 SIMULACIÓN</span>
+
+        <div class="icon">✅</div>
+        <h1>¡Pago Exitoso!</h1>
+        <p class="subtitle">Tu pago ha sido procesado correctamente</p>
+
+        <div class="details-box">
+            <h3>📋 Detalles del Pago</h3>
+
+            <div class="detail-row">
+                <span class="detail-label">Código CIP:</span>
+                <span class="detail-value" th:text="${cip}">CIP-PE-123456</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Monto Pagado:</span>
+                <span class="detail-value">S/ <span th:text="${monto}">40.00</span></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Fecha:</span>
+                <span class="detail-value" th:text="${#temporals.format(fecha, 'dd/MM/yyyy')}">05/12/2025</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Cita N°:</span>
+                <span class="detail-value" th:text="${idCita}">123</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Doctor:</span>
+                <span class="detail-value" th:text="${nombreDoctor}">Dr. Juan Pérez</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Especialidad:</span>
+                <span class="detail-value" th:text="${especialidad}">Cardiología</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Fecha de Cita:</span>
+                <span class="detail-value" th:text="${#temporals.format(fechaCita, 'dd/MM/yyyy')}">10/12/2025</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Hora de Cita:</span>
+                <span class="detail-value" th:text="${horaCita}">10:00</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Método:</span>
+                <span class="detail-value">PagoEfectivo</span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Estado:</span>
+                <span class="detail-value" style="color: #28a745; font-weight: bold;">PAGADO ✓</span>
+            </div>
+        </div>
+
+        <!-- QR Code -->
+        <div style="text-align: center; margin: 20px 0;">
+            <h4 style="color: #155724; margin-bottom: 15px;">Código QR de Confirmación</h4>
+            <img th:src="@{/img/qr-falso.svg}" alt="Código QR" style="width: 200px; height: 200px; border: 2px solid #c3e6cb; border-radius: 10px; padding: 10px; background: white;">
+        </div>
+
+        <div class="note">
+            <p><strong>🏪 Páguelo en su tienda más cercana</strong></p>
+            <p><strong>⏰ El código CIP es válido por 1 día</strong></p>
+            <p><strong>📅 Fecha de hoy:</strong> <span th:text="${#temporals.format(fechaActual, 'dd/MM/yyyy')}">05/12/2025</span></p>
+            <p><strong>⚠️ Importante:</strong> En caso de no asistir a su cita, no hay devolución del dinero.</p>
+            <p><strong>📧 Confirmación:</strong> Recibirás un correo electrónico con los detalles de tu cita.</p>
+            <p><strong>📱 Recordatorio:</strong> Te enviaremos un SMS 24 horas antes de tu cita.</p>
+        </div>
+
+        <a href="/panelPac" class="btn">Ir al Panel del Paciente</a>
+    </div>
+</body>
+</html>

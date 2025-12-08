@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Cita - Policlínico</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-left h1 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .header-left p {
+            color: #718096;
+            font-size: 0.95rem;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%);
+            color: white;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .content {
+            background: white;
+            border-radius: 0 0 15px 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 35px;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            font-weight: 500;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+
+        .status-banner {
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .status-pendiente {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: #fff;
+        }
+
+        .status-atendida {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: #fff;
+        }
+
+        .status-cancelada {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: #fff;
+        }
+
+        .card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #4CAF50;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #2d3748;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 25px;
+            background: #4CAF50;
+            border-radius: 2px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .info-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            color: #2d3748;
+            font-weight: 500;
+        }
+
+        .info-value.highlight {
+            color: #4CAF50;
+            font-weight: 600;
+        }
+
+        .divider {
+            height: 2px;
+            background: linear-gradient(90deg, #4CAF50 0%, transparent 100%);
+            margin: 20px 0;
+        }
+
+        .payment-card {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            border: 2px solid #4CAF50;
+        }
+
+        .payment-card .card-title::before {
+            background: #2e7d32;
+        }
+
+        .no-payment {
+            background: #fff3cd;
+            border-left-color: #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            color: #856404;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .badge-pagado {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-pendiente {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-rechazado {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <h1>📄 Detalle de Cita</h1>
+                <p>Información completa de tu cita médica</p>
+            </div>
+            <a href="/paciente/citas" class="btn btn-back">← Volver al Historial</a>
+        </div>
+
+        <div class="content">
+            <!-- Mensaje de error -->
+            <div th:if="${error}" class="alert alert-error">
+                ❌ <span th:text="${error}">Error</span>
+            </div>
+
+            <!-- Banner de Estado -->
+            <div th:if="${cita != null}">
+                <div th:class="'status-banner status-' + ${cita.estado.toLowerCase()}">
+                    <span th:if="${cita.estado == 'PENDIENTE'}">⏳ CITA PENDIENTE</span>
+                    <span th:if="${cita.estado == 'ATENDIDA'}">✅ CITA ATENDIDA</span>
+                    <span th:if="${cita.estado == 'CANCELADA'}">❌ CITA CANCELADA</span>
+                </div>
+
+                <!-- Información General de la Cita -->
+                <div class="card">
+                    <h2 class="card-title">📋 Información General</h2>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">N° de Cita</span>
+                            <span class="info-value highlight" th:text="'#' + ${cita.idCita}">#123</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Estado</span>
+                            <span class="info-value" th:text="${cita.estado}">PENDIENTE</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Fecha</span>
+                            <span class="info-value" th:text="${#temporals.format(cita.fecha, 'dd/MM/yyyy')}">05/12/2025</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Hora</span>
+                            <span class="info-value" th:text="${#temporals.format(cita.hora, 'HH:mm')}">10:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Doctor -->
+                <div class="card">
+                    <h2 class="card-title">👨‍⚕️ Información del Doctor</h2>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Doctor</span>
+                            <span class="info-value" th:text="${nombreDoctor}">Dr. Juan Pérez</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Especialidad</span>
+                            <span class="info-value highlight" th:text="${especialidad}">Cardiología</span>
+                        </div>
+                        <div class="info-row" th:if="${cita.doctor != null && cita.doctor.persona != null && cita.doctor.persona.celular != null}">
+                            <span class="info-label">Celular</span>
+                            <span class="info-value" th:text="${cita.doctor.persona.celular}">999999999</span>
+                        </div>
+                        <div class="info-row" th:if="${cita.doctor != null && cita.doctor.persona != null && cita.doctor.persona.correo != null}">
+                            <span class="info-label">Correo</span>
+                            <span class="info-value" th:text="${cita.doctor.persona.correo}">doctor@example.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Paciente -->
+                <div class="card">
+                    <h2 class="card-title">👤 Información del Paciente</h2>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">Paciente</span>
+                            <span class="info-value" th:text="${nombrePaciente}">Juan Pérez</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Documento</span>
+                            <span class="info-value" th:text="${cita.numeroDocumentoPaciente}">12345678</span>
+                        </div>
+                        <div class="info-row" th:if="${cita.paciente != null && cita.paciente.persona != null && cita.paciente.persona.celular != null}">
+                            <span class="info-label">Celular</span>
+                            <span class="info-value" th:text="${cita.paciente.persona.celular}">999999999</span>
+                        </div>
+                        <div class="info-row" th:if="${cita.paciente != null && cita.paciente.fechaNacimiento != null}">
+                            <span class="info-label">Fecha de Nacimiento</span>
+                            <span class="info-value" th:text="${#temporals.format(cita.paciente.fechaNacimiento, 'dd/MM/yyyy')}">01/01/1990</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Pago -->
+                <div th:if="${pago != null}" class="card payment-card">
+                    <h2 class="card-title">💳 Información de Pago</h2>
+                    <div class="info-grid">
+                        <div class="info-row">
+                            <span class="info-label">ID Pago</span>
+                            <span class="info-value highlight" th:text="'#' + ${pago.idPago}">#1</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Monto</span>
+                            <span class="info-value" th:text="'S/ ' + ${pago.monto}">S/ 40.00</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Fecha de Pago</span>
+                            <span class="info-value" th:text="${#temporals.format(pago.fecha, 'dd/MM/yyyy')}">05/12/2025</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Método de Pago</span>
+                            <span class="info-value">
+                                <span th:if="${pago.metodoPago == 'TARJETA'}">💳 Tarjeta</span>
+                                <span th:if="${pago.metodoPago == 'Pago_Efectivo'}">🏪 PagoEfectivo</span>
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Estado del Pago</span>
+                            <span th:class="'badge badge-' + ${pago.estadoPago.toLowerCase()}">
+                                <span th:if="${pago.estadoPago == 'PAGADO'}">✅ PAGADO</span>
+                                <span th:if="${pago.estadoPago == 'PENDIENTE'}">⏳ PENDIENTE</span>
+                                <span th:if="${pago.estadoPago == 'RECHAZADO'}">❌ RECHAZADO</span>
+                            </span>
+                        </div>
+                        <div class="info-row" th:if="${pago.transactionId != null}">
+                            <span class="info-label">
+                                <span th:if="${pago.metodoPago == 'Pago_Efectivo'}">CIP</span>
+                                <span th:if="${pago.metodoPago == 'TARJETA'}">ID Transacción</span>
+                            </span>
+                            <span class="info-value" th:text="${pago.transactionId}">CIP-PE-123456</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sin información de pago -->
+                <div th:if="${pago == null}" class="no-payment">
+                    ⚠️ No hay información de pago registrada para esta cita
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="actions">
+                    <a href="/paciente/citas" class="btn btn-primary">← Volver al Historial</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

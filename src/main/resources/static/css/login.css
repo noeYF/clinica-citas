@@ -1,0 +1,366 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    min-height: 100vh;
+    display: flex;
+    padding: 2rem;
+}
+
+.container {
+    display: flex;
+    max-width: 1400px;
+    width: 100%;
+    margin: auto;
+    background: white;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+/* Left Side */
+.left-side {
+    flex: 1;
+    background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.back-arrow {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
+    font-size: 2rem;
+    cursor: pointer;
+    color: #2d7a4f;
+    width: 50px;
+    height: 50px;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+}
+
+.back-arrow:hover {
+    transform: translateX(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.brand-section {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.brand-title {
+    font-size: 2rem;
+    color: #2d7a4f;
+    margin-bottom: 0.5rem;
+}
+
+.brand-title .highlight {
+    color: #7ed957;
+}
+
+.doctors-image {
+    width: 100%;
+    max-width: 500px;
+    margin: 2rem 0;
+    border-radius: 20px;
+}
+
+.doctors-placeholder {
+    width: 100%;
+    height: 350px;
+    background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.logo-circle {
+    width: 80px;
+    height: 80px;
+    background: #2d7a4f;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+}
+
+.logo-text {
+    text-align: left;
+}
+
+.logo-title {
+    font-size: 1.3rem;
+    color: #2d7a4f;
+    font-weight: bold;
+}
+
+.logo-subtitle {
+    color: #7ed957;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* Right Side */
+.right-side {
+    flex: 1;
+    padding: 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.clinic-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-bottom: 2rem;
+}
+
+.badge-circle {
+    width: 30px;
+    height: 30px;
+    background: #2d7a4f;
+    border-radius: 50%;
+}
+
+.badge-text {
+    color: #7ed957;
+    font-style: italic;
+}
+
+.form-container {
+    max-width: 500px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+h2 {
+    color: #333;
+    margin-bottom: 2rem;
+    text-align: center;
+    font-size: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+    font-weight: 600;
+}
+
+input, select {
+    width: 100%;
+    padding: 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #7ed957;
+}
+
+input::placeholder {
+    color: #bbb;
+}
+
+input.error, select.error {
+    border-color: #ef5350;
+}
+
+.alert {
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+    animation: slideDown 0.3s;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.alert-error {
+    background: #ffebee;
+    border: 2px solid #ef5350;
+    color: #c62828;
+}
+
+.alert-success {
+    background: #e8f5e9;
+    border: 2px solid #66bb6a;
+    color: #2e7d32;
+}
+
+.alert-title {
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.forgot-link {
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.forgot-link a {
+    color: #2d7a4f;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.forgot-link a:hover {
+    color: #7ed957;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, #5a8a6f 0%, #2d7a4f 100%);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 1rem;
+}
+
+.submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(45, 122, 79, 0.4);
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: #666;
+}
+
+.register-link a {
+    color: #2d7a4f;
+    text-decoration: none;
+    font-weight: bold;
+    transition: color 0.3s;
+}
+
+.register-link a:hover {
+    color: #7ed957;
+}
+
+.password-icon {
+    font-size: 3rem;
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.info-text {
+    text-align: center;
+    color: #7ed957;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.success-icon {
+    font-size: 5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #66bb6a;
+}
+
+.success-message {
+    text-align: center;
+    color: #2e7d32;
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+}
+
+.password-requirements {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 0.5rem;
+    padding-left: 1rem;
+}
+
+.password-requirements li {
+    list-style: none;
+    margin: 0.25rem 0;
+}
+
+.password-requirements li::before {
+    content: "• ";
+    color: #7ed957;
+    font-weight: bold;
+}
+
+.password-requirements li.valid::before {
+    content: "✓ ";
+    color: #66bb6a;
+}
+
+.password-requirements li.invalid::before {
+    content: "✗ ";
+    color: #ef5350;
+}
+
+@media (max-width: 968px) {
+    .container {
+        flex-direction: column;
+    }
+
+    .left-side {
+        padding: 2rem;
+    }
+
+    .doctors-placeholder {
+        height: 250px;
+    }
+
+    .right-side {
+        padding: 2rem;
+    }
+}

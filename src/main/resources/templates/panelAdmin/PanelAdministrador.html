@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración Policlínico - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, #f0f8f0 0%, #e0f2e0 100%);
+            padding: 2rem 1rem;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            background: #2d7a4f;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2d7a4f;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .menu-item:hover {
+            background: rgba(126, 217, 87, 0.3);
+            transform: translateX(5px);
+        }
+
+        .menu-item.active {
+            background: #7ed957;
+            color: #1a5c37;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(126, 217, 87, 0.4);
+        }
+
+        .menu-icon {
+            font-size: 1.5rem;
+        }
+
+        .logout {
+            margin-top: auto;
+            padding-top: 2rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .logout-btn:hover {
+            background: #b71c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(211, 47, 47, 0.4);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #7ed957 0%, #6bc947 100%);
+            padding: 1.5rem 2rem;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(126, 217, 87, 0.3);
+        }
+
+        .header h1 {
+            color: #1a5c37;
+            font-size: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+        }
+
+        .user-icon {
+            font-size: 1.5rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #2d7a4f;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-section {
+            background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #1a5c37;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2d7a4f;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Search Bar */
+        .search-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .search-label {
+            font-weight: bold;
+            color: #2d7a4f;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #7ed957;
+        }
+
+        .search-icon {
+            font-size: 1.5rem;
+            color: #2d7a4f;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            overflow-x: auto;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f5f5f5;
+            padding: 1rem;
+            text-align: left;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .table-row {
+            transition: background 0.3s;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-select, .filter-input {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #7ed957;
+            border-radius: 10px;
+            background: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-select:hover, .filter-input:focus {
+            background: #f0fff0;
+            border-color: #6bc947;
+        }
+
+        /* Management Page */
+        .management-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .create-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #7ed957 0%, #6bc947 100%);
+            color: #1a5c37;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .create-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(126, 217, 87, 0.4);
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background: #ffa726;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ef5350;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: #2d7a4f;
+            font-weight: bold;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: #7ed957;
+        }
+
+        .btn-primary {
+            background: #7ed957;
+            color: #1a5c37;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #6bc947;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #999;
+            color: white;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+
+            .menu-item span {
+                display: none;
+            }
+
+            .logo-text {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-circle">🏥</div>
+            <div class="logo-text">Policlínico NSSC</div>
+        </div>
+
+        <nav>
+            <a href="#" class="menu-item active" onclick="showSection('dashboard')">
+                <span class="menu-icon">👥</span>
+                <span>Pacientes</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('appointments')">
+                <span class="menu-icon">📅</span>
+                <span>Citas</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('reports')">
+                <span class="menu-icon">📊</span>
+                <span>Reportes</span>
+            </a>
+            <a href="#" class="menu-item" onclick="showSection('management')">
+                <span class="menu-icon">⚙️</span>
+                <span>Gestión</span>
+            </a>
+        </nav>
+
+        <div class="logout">
+            <form th:action="@{/logout}" method="post">
+                <button type="submit" class="logout-btn">
+                    <span>🚪</span>
+                    <span>Salir</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <div class="header">
+            <h1 id="pageTitle">Administración del Policlínico</h1>
+            <div class="user-info">
+                <span class="user-icon">🤵</span>
+                <span class="user-name" th:text="${adminName != null ? adminName : 'Administrador'}">Administrador</span>
+            </div>
+        </div>
+
+        <!-- Mensajes de éxito o error -->
+        <div th:if="${success}" class="alert alert-success">
+            <span>✓</span>
+            <span th:text="${success}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-error">
+            <span>✗</span>
+            <span th:text="${error}"></span>
+        </div>
+
+        <!-- ==================== SECCIÓN DASHBOARD/PACIENTES ==================== -->
+        <div id="dashboardSection" class="section">
+            <div class="dashboard-section">
+                <h2 class="section-title">Pacientes atendidos hoy</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number" th:text="${pacientesAtendidosHoy != null ? pacientesAtendidosHoy : 0}">0</div>
+                        <div class="stat-label">Pacientes atendidos hoy</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-number" th:text="${citasProximas != null ? citasProximas : 0}">0</div>
+                        <div class="stat-label">Citas próximas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🩺</div>
+                        <div class="stat-number" th:text="${medicosDisponibles != null ? medicosDisponibles : 0}">0</div>
+                        <div class="stat-label">Médicos Disponibles</div>
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <label class="search-label">Buscar</label>
+                    <form th:action="@{/panelAdmin/pacientes/buscar}" method="get">
+                        <div class="search-box">
+                            <input type="text" name="searchTerm" class="search-input"
+                                   placeholder="Buscar paciente por nombre, DNI o teléfono..."
+                                   th:value="${searchTerm}">
+                            <button type="submit" style="background: none; border: none; cursor: pointer;">
+                                <span class="search-icon">🔍</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>DNI</th>
+                                <th>Estado</th>
+                                <th>Teléfono</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${pacientes != null and !pacientes.isEmpty()}" th:each="paciente : ${pacientes}">
+                                <td th:text="${paciente.persona?.nombre + ' ' + paciente.persona?.apellido}">Nombre</td>
+                                <td th:text="${paciente.numeroDocumento}">DNI</td>
+                                <td th:text="${paciente.estado}">Estado</td>
+                                <td th:text="${paciente.persona?.celular}">Teléfono</td>
+                            </tr>
+                            <tr th:if="${pacientesRecientes != null and !pacientesRecientes.isEmpty() and pacientes == null}" th:each="paciente : ${pacientesRecientes}">
+                                <td th:text="${paciente.persona?.nombre + ' ' + paciente.persona?.apellido}">Nombre</td>
+                                <td th:text="${paciente.numeroDocumento}">DNI</td>
+                                <td th:text="${paciente.estado}">Estado</td>
+                                <td th:text="${paciente.persona?.celular}">Teléfono</td>
+                            </tr>
+                            <tr th:if="${(pacientes == null or pacientes.isEmpty()) and (pacientesRecientes == null or pacientesRecientes.isEmpty())}">
+                                <td colspan="4">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📭</div>
+                                        <p>No hay pacientes registrados hoy</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN CITAS ==================== -->
+        <div id="appointmentsSection" class="section" style="display: none;">
+            <div class="dashboard-section">
+                <h2 class="section-title">Gestión de Citas</h2>
+
+                <div class="management-header">
+                    <h3 style="margin: 0; color: #2d7a4f;">Administración de Citas</h3>
+                    <button class="create-btn" onclick="openModal('modalCrearCita')">+ Nueva Cita</button>
+                </div>
+
+                <div class="search-container">
+                    <label class="search-label">Filtrar Citas</label>
+                    <form th:action="@{/panelAdmin/citas}" method="get">
+                        <div class="filters">
+                            <input type="date" name="fecha" class="filter-input" th:value="${fechaFiltro}">
+                            <select name="estado" class="filter-select">
+                                <option value="">Todos los Estados</option>
+                                <option value="PENDIENTE" th:selected="${estadoFiltro == 'PENDIENTE'}">Pendiente</option>
+                                <option value="ATENDIDA" th:selected="${estadoFiltro == 'ATENDIDA'}">Atendida</option>
+                                <option value="CANCELADA" th:selected="${estadoFiltro == 'CANCELADA'}">Cancelada</option>
+                            </select>
+                            <button type="submit" class="create-btn">🔍 Filtrar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Paciente</th>
+                                <th>Doctor</th>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${citas != null and !citas.isEmpty()}" th:each="cita : ${citas}">
+                                <td th:text="${cita.idCita}">1</td>
+                                <td th:text="${cita.paciente?.persona?.nombre + ' ' + cita.paciente?.persona?.apellido}">Paciente</td>
+                                <td th:text="${cita.doctor?.persona?.nombre + ' ' + cita.doctor?.persona?.apellido}">Doctor</td>
+                                <td th:text="${#temporals.format(cita.fecha, 'dd/MM/yyyy')}">Fecha</td>
+                                <td th:text="${#temporals.format(cita.hora, 'HH:mm')}">Hora</td>
+                                <td th:text="${cita.estado}">Estado</td>
+                                <td>
+                                    <button class="action-btn edit-btn"
+                                            th:data-cita-id="${cita.idCita}"
+                                            th:data-fecha="${cita.fecha}"
+                                            th:data-hora="${cita.hora}"
+                                            onclick="abrirModalReprogramar(this.dataset.citaId, this.dataset.fecha, this.dataset.hora)">
+                                        ✏️
+                                    </button>
+                                    <form th:action="@{/panelAdmin/citas/eliminar/{id}(id=${cita.idCita})}"
+                                          method="post" style="display: inline;">
+                                        <button type="submit" class="action-btn delete-btn"
+                                                onclick="return confirm('¿Está seguro de eliminar esta cita?')">
+                                            🗑️
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${citas == null or citas.isEmpty()}">
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📭</div>
+                                        <p>No hay citas programadas</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN REPORTES ==================== -->
+        <div id="reportsSection" class="section" style="display: none;">
+            <div class="dashboard-section">
+                <h2 class="section-title">Reporte de Citas</h2>
+
+                <!-- Botón para reporte general -->
+                <div style="margin-bottom: 2rem;">
+                    <a th:href="@{/panelAdmin/reportes/general}" target="_blank"
+                       class="create-btn" style="display: inline-block; text-decoration: none;">
+                        📊 Generar Reporte General (PDF)
+                    </a>
+                </div>
+
+                <div class="search-container">
+                    <label class="search-label">Generar Reporte Filtrado (PDF)</label>
+                    <form th:action="@{/panelAdmin/reportes/preview}" method="get" target="_blank">
+                        <div class="filters">
+                            <input type="date" name="fechaInicio" class="filter-input" placeholder="Fecha Inicio" th:value="${fechaInicio}">
+                            <input type="date" name="fechaFin" class="filter-input" placeholder="Fecha Fin" th:value="${fechaFin}">
+                            <input type="text" name="doctor" class="filter-input" placeholder="DNI del Doctor" th:value="${doctor}">
+                            <input type="text" name="especialidad" class="filter-input" placeholder="Especialidad" th:value="${especialidad}">
+                            <button type="submit" class="create-btn">🖨️ Generar Reporte Filtrado</button>
+                        </div>
+                    </form>
+                </div>
+
+                <h3 class="section-title">Estadísticas Generales</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-number" th:text="${totalPacientes != null ? totalPacientes : 0}">0</div>
+                        <div class="stat-label">Total Pacientes</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-number" th:text="${totalCitas != null ? totalCitas : 0}">0</div>
+                        <div class="stat-label">Total Citas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-number" th:text="${citasCanceladas != null ? citasCanceladas : 0}">0</div>
+                        <div class="stat-label">Citas Canceladas</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🩺</div>
+                        <div class="stat-number" th:text="${doctoresActivos != null ? doctoresActivos : 0}">0</div>
+                        <div class="stat-label">Doctores Activos</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SECCIÓN GESTIÓN DE HORARIOS ==================== -->
+        <div id="managementSection" class="section" style="display: none;">
+            <div class="dashboard-section">
+                <div class="management-header">
+                    <h2 class="section-title" style="margin: 0;">Gestión de Horarios Médicos</h2>
+                    <button class="create-btn" onclick="openModal('modalCrearHorario')">+ Crear Horario</button>
+                </div>
+
+                <div class="table-container">
+                    <h3 style="color: #2d7a4f; margin-bottom: 1.5rem;">Administración</h3>
+                    <p style="color: #666; margin-bottom: 1rem;">Gestión de Horarios de Médicos</p>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Médico</th>
+                                <th>Especialidad</th>
+                                <th>Día</th>
+                                <th>Horario</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:if="${horarios != null and !horarios.isEmpty()}" th:each="horario : ${horarios}">
+                                <td th:text="${horario.idHorario}">1</td>
+                                <td th:text="${horario.doctor?.persona?.nombre + ' ' + horario.doctor?.persona?.apellido}">Médico</td>
+                                <td th:text="${horario.doctor?.especialidad?.nombreEspecialidad}">Especialidad</td>
+                                <td th:text="${horario.diaSemana}">Día</td>
+                                <td th:text="${#temporals.format(horario.horaInicio, 'HH:mm') + '-' + #temporals.format(horario.horaFin, 'HH:mm')}">Horario</td>
+                                <td>
+                                    <form th:action="@{/panelAdmin/horarios/eliminar/{id}(id=${horario.idHorario})}"
+                                          method="post" style="display: inline;">
+                                        <button type="submit" class="action-btn delete-btn"
+                                                onclick="return confirm('¿Está seguro de eliminar este horario?')">
+                                            🗑️
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${horarios == null or horarios.isEmpty()}">
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <div class="empty-icon">📭</div>
+                                        <p>No hay horarios registrados</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="search-container" style="margin-top: 2rem;">
+                    <label class="search-label">Buscar Citas</label>
+                    <form th:action="@{/panelAdmin/citas/buscar}" method="get">
+                        <div class="search-box">
+                            <input type="text" name="searchTerm" class="search-input"
+                                   placeholder="Buscar por paciente, médico, fecha...">
+                            <button type="submit" style="background: none; border: none; cursor: pointer;">
+                                <span class="search-icon">🔍</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL CREAR CITA ==================== -->
+    <div id="modalCrearCita" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Crear Nueva Cita</h3>
+                <button class="close-btn" onclick="closeModal('modalCrearCita')">&times;</button>
+            </div>
+            <form th:action="@{/panelAdmin/citas/crear}" method="post">
+                <div class="form-group">
+                    <label class="form-label">Paciente</label>
+                    <select name="numeroDocumentoPaciente" class="form-select" required>
+                        <option value="">Seleccione un paciente</option>
+                        <option th:each="paciente : ${pacientes}"
+                                th:value="${paciente.numeroDocumento}"
+                                th:text="${paciente.persona?.nombre + ' ' + paciente.persona?.apellido + ' - ' + paciente.numeroDocumento}">
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Doctor</label>
+                    <select name="numeroDocumentoDoctor" class="form-select" required>
+                        <option value="">Seleccione un doctor</option>
+                        <option th:each="doctor : ${doctores}"
+                                th:value="${doctor.numeroDocumento}"
+                                th:text="${doctor.persona?.nombre + ' ' + doctor.persona?.apellido + ' - ' + doctor.especialidad?.nombreEspecialidad}">
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Fecha</label>
+                    <input type="date" name="fecha" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora</label>
+                    <input type="time" name="hora" class="form-input" required>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalCrearCita')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Crear Cita</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL REPROGRAMAR CITA ==================== -->
+    <div id="modalReprogramar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Reprogramar Cita</h3>
+                <button class="close-btn" onclick="closeModal('modalReprogramar')">&times;</button>
+            </div>
+            <form id="formReprogramar" method="post">
+                <div class="form-group">
+                    <label class="form-label">Nueva Fecha</label>
+                    <input type="date" id="nuevaFecha" name="fecha" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nueva Hora</label>
+                    <input type="time" id="nuevaHora" name="hora" class="form-input" required>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalReprogramar')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Reprogramar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CREAR HORARIO ==================== -->
+    <div id="modalCrearHorario" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Crear Nuevo Horario</h3>
+                <button class="close-btn" onclick="closeModal('modalCrearHorario')">&times;</button>
+            </div>
+            <form id="formCrearHorario" th:action="@{/panelAdmin/horarios/crear}" method="post" onsubmit="return validarDuracionHorario()">
+                <div class="form-group">
+                    <label class="form-label">Doctor</label>
+                    <select name="numeroDocumentoDoctor" class="form-select" required>
+                        <option value="">Seleccione un doctor</option>
+                        <option th:each="doctor : ${doctores}"
+                                th:value="${doctor.numeroDocumento}"
+                                th:text="${doctor.persona?.nombre + ' ' + doctor.persona?.apellido + ' - ' + doctor.especialidad?.nombreEspecialidad}">
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Día de la Semana</label>
+                    <select name="diaSemana" class="form-select" required>
+                        <option value="">Seleccione un día</option>
+                        <option value="LUNES">Lunes</option>
+                        <option value="MARTES">Martes</option>
+                        <option value="MIERCOLES">Miércoles</option>
+                        <option value="JUEVES">Jueves</option>
+                        <option value="VIERNES">Viernes</option>
+                        <option value="SABADO">Sábado</option>
+                        <option value="DOMINGO">Domingo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora Inicio</label>
+                    <input type="time" id="horaInicio" name="horaInicio" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Hora Fin (mínimo 30 min, máximo 1 hora)</label>
+                    <input type="time" id="horaFin" name="horaFin" class="form-input" required>
+                    <small style="color: #666; font-size: 0.85rem; margin-top: 0.25rem; display: block;">
+                        La duración del horario debe ser entre 30 minutos y 1 hora
+                    </small>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalCrearHorario')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Crear Horario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Navegación entre secciones
+        function showSection(section) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+
+            // Remover clase active de todos los items
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+
+            // Mostrar sección seleccionada
+            if (section === 'dashboard') {
+                document.getElementById('dashboardSection').style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Administración del Policlínico';
+                event.currentTarget.classList.add('active');
+            } else if (section === 'appointments') {
+                document.getElementById('appointmentsSection').style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Gestión de Citas';
+                event.currentTarget.classList.add('active');
+            } else if (section === 'reports') {
+                document.getElementById('reportsSection').style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Reporte de Citas';
+                event.currentTarget.classList.add('active');
+            } else if (section === 'management') {
+                document.getElementById('managementSection').style.display = 'block';
+                document.getElementById('pageTitle').textContent = 'Gestión de Horarios';
+                event.currentTarget.classList.add('active');
+            }
+        }
+
+        // Modales
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Validar duración del horario (máximo 1 hora)
+        function validarDuracionHorario() {
+            const horaInicio = document.getElementById('horaInicio').value;
+            const horaFin = document.getElementById('horaFin').value;
+
+            // Verificar que ambos campos tengan valores
+            if (!horaInicio || !horaFin) {
+                alert('Por favor, ingrese tanto la hora de inicio como la hora de fin');
+                return false;
+            }
+
+            // Convertir las horas a minutos desde medianoche para facilitar el cálculo
+            const [horaInicioH, horaInicioM] = horaInicio.split(':').map(Number);
+            const [horaFinH, horaFinM] = horaFin.split(':').map(Number);
+
+            const inicioEnMinutos = horaInicioH * 60 + horaInicioM;
+            const finEnMinutos = horaFinH * 60 + horaFinM;
+
+            // Validar que la hora de fin sea posterior a la hora de inicio
+            if (finEnMinutos <= inicioEnMinutos) {
+                alert('La hora de fin debe ser posterior a la hora de inicio');
+                return false;
+            }
+
+            // Calcular la duración en minutos
+            const duracionMinutos = finEnMinutos - inicioEnMinutos;
+
+            // Validar que la duración sea al menos de 30 minutos
+            if (duracionMinutos < 30) {
+                alert('La duración del horario debe ser de al menos 30 minutos.\n\nDuración actual: ' + duracionMinutos + ' minutos\n\nPor favor, ajuste las horas para que la diferencia sea mínimo 30 minutos.');
+                return false;
+            }
+
+            // Validar que la duración no exceda 60 minutos (1 hora)
+            if (duracionMinutos > 60) {
+                alert('La duración del horario no puede exceder 1 hora.\n\nDuración actual: ' + duracionMinutos + ' minutos\n\nPor favor, ajuste las horas para que la diferencia sea máximo 60 minutos.');
+                return false;
+            }
+
+            // Si todas las validaciones pasan, permitir el envío del formulario
+            return true;
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+
+        // Reprogramar cita
+        function abrirModalReprogramar(citaId, fechaActual, horaActual) {
+            const form = document.getElementById('formReprogramar');
+            form.action = '/panelAdmin/citas/reprogramar/' + citaId;
+            document.getElementById('nuevaFecha').value = fechaActual;
+            document.getElementById('nuevaHora').value = horaActual;
+            openModal('modalReprogramar');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policlínico Infantil Nuestra Señora del Sagrado Corazón</title>
+    <link rel="stylesheet" th:href="@{/css/bienvenido.css}">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">NSSC</div>
+            <ul class="nav-links">
+                <li><a href="#about">Conócenos</a></li>
+                <li><a href="#services">Especialidades</a></li>
+                <li><a href="#contact">Contactos</a></li>
+                <li th:if="${isAuthenticated}">
+                    <a class="active" style="cursor: default;">Bienvenido, <span th:text="${nombrePaciente}">Paciente</span></a>
+                </li>
+                <li th:unless="${isAuthenticated}">
+                    <a th:href="@{/login}" class="active">Iniciar Sesión</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Policlínico Infantil</h1>
+            <p class="hero-subtitle">"Nuestra Señora del Sagrado Corazón"</p>
+            <div class="building-container">
+                <div class="building-image">🏥 Vista del Policlínico</div>
+            </div>
+            <p class="hero-tagline">"SOMOS UNA GRAN FAMILIA A SU SERVICIO"</p>
+
+            <!-- Botones de acción para paciente autenticado -->
+            <div th:if="${isAuthenticated}" class="hero-actions">
+                <a th:href="@{/paciente/citas}" class="btn-hero btn-primary">📋 Historial Citas</a>
+                <a th:href="@{/paciente/cuenta/modificar}" class="btn-hero btn-success">🔐 Modificar Cuenta</a>
+                <a th:href="@{/logout}" class="btn-hero btn-secondary">🚪 Cerrar Sesión</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="about-content">
+            <h2>QUIÉNES SOMOS</h2>
+            <p>En Policlínico Nuestra Señora del Sagrado Corazón, somos una institución de salud dedicada a ofrecer atención médica integral a la comunidad. Desde nuestros inicios, trabajamos con el compromiso de brindar servicios de calidad y calidez humana.</p>
+            <p>Somos una institución de calidad, accesibles y con un trato humano, buscando siempre el bienestar de cada persona y familia que confía en nosotros. Nuestro equipo está conformado por profesionales de diversas especialidades comprometidos con la excelencia en el cuidado de la salud de nuestros pacientes.</p>
+            <p>Contamos con moderna instalaciones y equipamiento que nos permiten aplicar los últimos avances de la tecnología en beneficio de la salud de nuestros pacientes.</p>
+            <p>Ofrecemos atención médica en consulta externa en diversas especialidades: laboratorio clínico, diagnóstico por imágenes, farmacia, psicología, rehabilitación y programas de prevención, con el objetivo de brindar una atención integral que responde a las necesidades de nuestra comunidad.</p>
+        </div>
+    </section>
+
+    <section id="services" class="services">
+        <div class="services-content">
+            <h2>Nuestros servicios</h2>
+            <p class="services-subtitle" th:if="${isAuthenticated}">Haz clic en una especialidad para reservar una cita</p>
+            <p class="services-subtitle" th:unless="${isAuthenticated}">Una gran gama de servicios que te ofrecemos</p>
+            <div class="services-grid">
+                <div th:each="especialidad : ${especialidades}"
+                     class="service-item"
+                     th:onclick="${isAuthenticated} ? 'location.href=\'/especialidad/' + ${especialidad.idEspecialidad} + '\';' : 'location.href=\'/login\';'"
+                     style="cursor: pointer;">
+                    <div class="service-icon">🏥</div>
+                    <h3 th:text="${especialidad.nombreEspecialidad}">Especialidad</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="reminder">
+        <div class="reminder-content">
+            <h2>RECUERDA</h2>
+            <p>Los especialistas en salud recomiendan realizarse un chequeo médico integral al menos una vez al año, incluso si no se presentan síntomas.</p>
+            <p>Esto permite la detección temprana de enfermedades y promueve una vida más saludable.</p>
+            <div class="reminder-quote">
+                "No esperes perder lo más valioso para aprender a cuidarlo: tu vida."
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="contact-content">
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <div class="logo" style="margin: 0 auto 1rem; width: 80px; height: 80px; font-size: 1.5rem;">NSSC</div>
+                    <h3>Policlínico Infantil</h3>
+                    <p>Somos parte del grupo de Policlínico Nuestra Señora del Sagrado Corazón con más de 10 años de experiencia llevando la más alta tecnología y profesionalismo al cuidado de tu salud y bienestar.</p>
+                </div>
+                <div class="contact-card">
+                    <h3>Visítanos</h3>
+                    <div class="contact-info">
+                        <p>📍 Esquina Av. Esperanza y Av. Alfonso Ugarte s/n San Gregorio, Lima, Perú</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <h3>Llámanos</h3>
+                    <div class="contact-info">
+                        <p>📞 (01) 3516775</p>
+                    </div>
+                    <div class="social-icon">f</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Clínica Internacional</p>
+        <p>Más de 10 años de experiencia ofreciendo salud y bienestar a quienes más lo necesitan.</p>
+        <p>&copy; 2024 Policlínico Infantil Nuestra Señora del Sagrado Corazón. Todos los derechos reservados.</p>
+    </footer>
+</body>
+</html>

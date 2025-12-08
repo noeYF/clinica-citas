@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policlínico - Iniciar Sesión</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+    <div class="container">
+        <!-- Left Side -->
+        <div class="left-side">
+            <a th:href="@{/}" class="back-arrow" id="backArrow">←</a>
+
+            <div class="brand-section">
+                <h1 class="brand-title">Somos una gran familia<br><span class="highlight">a tu servicio</span></h1>
+            </div>
+
+            <div class="doctors-placeholder">
+                👨‍⚕️👩‍⚕️👨‍⚕️👩‍⚕️👨‍⚕️
+            </div>
+
+            <div class="logo-section">
+                <div class="logo-circle">🏥</div>
+                <div class="logo-text">
+                    <div class="logo-title">Nuestra Señora del</div>
+                    <div class="logo-subtitle">Sagrado Corazón</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side -->
+        <div class="right-side">
+            <div class="clinic-badge">
+                <div class="badge-circle"></div>
+                <span class="badge-text">Policlinico</span>
+            </div>
+
+            <!-- Login Form -->
+            <div class="form-container">
+                <h2>Inicia sesión</h2>
+
+                <!-- Error Messages -->
+                <div th:if="${error}" class="alert alert-error">
+                    <div class="alert-title">Error de Autenticación</div>
+                    <div th:text="${error}">Error en las credenciales</div>
+                </div>
+
+                <div th:if="${success}" class="alert alert-success">
+                    <div class="alert-title">¡Éxito!</div>
+                    <div th:text="${success}">Operación exitosa</div>
+                </div>
+
+                <form th:action="@{/login}" method="post" id="loginForm">
+                    <div class="form-group">
+                        <label for="username">Ingrese DNI</label>
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               placeholder="Nro de documento"
+                               maxlength="12"
+                               pattern="[0-9]{8,12}"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Contraseña"
+                               minlength="8"
+                               required>
+                    </div>
+
+                    <div class="forgot-link">
+                        <a th:href="@{/recuperar-password}">¿Olvidaste tu contraseña?</a>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Ingresar</button>
+
+                    <div class="register-link">
+                        ¿No tienes cuenta? <a th:href="@{/register}">Regístrate aquí</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Format DNI input to accept only numbers
+        document.getElementById('username').addEventListener('input', function(e) {
+            e.target.value = e.target.value.replace(/\D/g, '');
+        });
+    </script>
+</body>
+</html>

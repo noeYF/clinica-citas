@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Reservar Cita - ' + ${especialidad.nombreEspecialidad}">Reservar Cita</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+            line-height: 1.6;
+            background: #f5f5f5;
+        }
+
+        header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: #2d7a4f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #2d7a4f;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            background: linear-gradient(135deg, #2d7a4f 0%, #1a5c37 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctors-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .doctors-section h2 {
+            color: #2d7a4f;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .doctor-card {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 3px solid transparent;
+        }
+
+        .doctor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            border-color: #7ed957;
+        }
+
+        .doctor-card.selected {
+            border-color: #2d7a4f;
+            background: #e8f5e9;
+        }
+
+        .doctor-photo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            border: 3px solid #2d7a4f;
+        }
+
+        .doctor-name {
+            text-align: center;
+            color: #2d7a4f;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .doctor-info {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .schedule-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: none;
+        }
+
+        .schedule-section.show {
+            display: block;
+        }
+
+        .schedule-section h2 {
+            color: #2d7a4f;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-container {
+            background: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-nav {
+            background: #2d7a4f;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .calendar-nav:hover {
+            background: #1a5c37;
+        }
+
+        .calendar-month {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2d7a4f;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .calendar-day {
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .calendar-day.header {
+            font-weight: bold;
+            color: #666;
+            cursor: default;
+            background: none;
+        }
+
+        .calendar-day.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            background: #f5f5f5;
+        }
+
+        .calendar-day.available {
+            background: #e8f5e9;
+            color: #2d7a4f;
+            font-weight: 500;
+        }
+
+        .calendar-day.available:hover {
+            background: #7ed957;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .calendar-day.selected {
+            background: #2d7a4f;
+            color: white;
+            font-weight: bold;
+        }
+
+        .time-slots-container {
+            margin-top: 1.5rem;
+        }
+
+        .time-slots-container h3 {
+            color: #2d7a4f;
+            margin-bottom: 1rem;
+        }
+
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .time-slot {
+            padding: 1rem;
+            background: white;
+            border: 2px solid #7ed957;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .time-slot:hover {
+            background: #7ed957;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .time-slot.selected {
+            background: #2d7a4f;
+            color: white;
+            border-color: #2d7a4f;
+        }
+
+        .time-slot.disabled {
+            background: #f5f5f5;
+            color: #ccc;
+            border-color: #ddd;
+            cursor: not-allowed;
+        }
+
+        .selected-info {
+            background: #e3f2fd;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1.5rem 0;
+            display: none;
+        }
+
+        .selected-info.show {
+            display: block;
+        }
+
+        .selected-info h3 {
+            color: #2d7a4f;
+            margin-bottom: 1rem;
+        }
+
+        .selected-info p {
+            margin: 0.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        .selected-info strong {
+            color: #2d7a4f;
+        }
+
+        .reserve-btn {
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(135deg, #7ed957 0%, #6bc947 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 1.5rem;
+        }
+
+        .reserve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(126, 217, 87, 0.4);
+        }
+
+        .reserve-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .page-title h1 {
+                font-size: 1.8rem;
+            }
+
+            .doctors-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .time-slots {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">NSSC</div>
+            <ul class="nav-links">
+                <li><a th:href="@{/bienvenido}">Volver al Inicio</a></li>
+                <li><a th:href="@{/logout}">Cerrar Sesión</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="main-container">
+        <div class="page-title">
+            <h1 th:text="${especialidad.nombreEspecialidad}">Especialidad</h1>
+            <p>Selecciona un doctor y elige tu horario preferido</p>
+        </div>
+
+        <!-- Error/Success Messages -->
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- Doctors Section -->
+        <div class="doctors-section">
+            <h2>Doctores Disponibles</h2>
+            <div class="doctors-grid">
+                <div th:each="doctor : ${doctores}"
+                     class="doctor-card"
+                     th:data-doctor-dni="${doctor.numeroDocumento}"
+                     th:data-doctor-nombre="${doctor.persona.nombre + ' ' + doctor.persona.apellido}"
+                     onclick="selectDoctor(this)">
+                    <div class="doctor-photo">👨‍⚕️</div>
+                    <div class="doctor-name" th:text="${doctor.persona.nombre + ' ' + doctor.persona.apellido}">Doctor</div>
+                    <div class="doctor-info">
+                        <p th:text="'CMP: ' + ${doctor.numColegiatura}">CMP: 123456</p>
+                        <p th:if="${doctor.persona.correo}" th:text="${doctor.persona.correo}">Email</p>
+                    </div>
+                </div>
+            </div>
+            <p th:if="${#lists.isEmpty(doctores)}" style="text-align: center; color: #666; padding: 2rem;">
+                No hay doctores disponibles para esta especialidad actualmente.
+            </p>
+        </div>
+
+        <!-- Schedule Section -->
+        <div id="scheduleSection" class="schedule-section">
+            <h2>Selecciona Fecha y Hora</h2>
+
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <button class="calendar-nav" onclick="previousMonth()">◀ Anterior</button>
+                    <span class="calendar-month" id="currentMonth">Diciembre 2024</span>
+                    <button class="calendar-nav" onclick="nextMonth()">Siguiente ▶</button>
+                </div>
+                <div class="calendar-grid" id="calendarGrid">
+                    <div class="calendar-day header">L</div>
+                    <div class="calendar-day header">M</div>
+                    <div class="calendar-day header">M</div>
+                    <div class="calendar-day header">J</div>
+                    <div class="calendar-day header">V</div>
+                    <div class="calendar-day header">S</div>
+                    <div class="calendar-day header">D</div>
+                </div>
+            </div>
+
+            <div class="time-slots-container" id="timeSlotsContainer" style="display: none;">
+                <h3>Horarios Disponibles</h3>
+                <div class="time-slots" id="timeSlots"></div>
+            </div>
+
+            <div class="selected-info" id="selectedInfo">
+                <h3>Resumen de tu Cita</h3>
+                <p><strong>Doctor:</strong> <span id="selectedDoctor">-</span></p>
+                <p><strong>Especialidad:</strong> <span th:text="${especialidad.nombreEspecialidad}">-</span></p>
+                <p><strong>Fecha:</strong> <span id="selectedDate">-</span></p>
+                <p><strong>Hora:</strong> <span id="selectedTime">-</span></p>
+                <p><strong>Monto:</strong> S/ 40.00</p>
+            </div>
+
+            <!-- Formulario para crear la cita y redirigir a pagos -->
+            <form th:action="@{/reservar-cita}" method="post" id="reservationForm">
+                <input type="hidden" name="numeroDocumentoPaciente" th:value="${numeroDocumentoPaciente}">
+                <input type="hidden" name="numeroDocumentoDoctor" id="doctorDniInput">
+                <input type="hidden" name="fecha" id="fechaInput">
+                <input type="hidden" name="hora" id="horaInput">
+                <input type="hidden" name="idEspecialidad" th:value="${especialidad.idEspecialidad}">
+
+                <button type="submit" class="reserve-btn" id="reserveBtn" disabled>
+                    Proceder al Pago
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        // Variables globales
+        let selectedDoctor = null;
+        let selectedDate = null;
+        let selectedTime = null;
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+
+        // Función para seleccionar doctor
+        function selectDoctor(element) {
+            // Remover selección anterior
+            document.querySelectorAll('.doctor-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Seleccionar nuevo doctor
+            element.classList.add('selected');
+            selectedDoctor = {
+                dni: element.getAttribute('data-doctor-dni'),
+                nombre: element.getAttribute('data-doctor-nombre')
+            };
+
+            // Mostrar sección de horarios
+            document.getElementById('scheduleSection').classList.add('show');
+
+            // Generar calendario
+            generateCalendar();
+
+            // Actualizar resumen
+            updateSummary();
+        }
+
+        // Generar calendario
+        function generateCalendar() {
+            const grid = document.getElementById('calendarGrid');
+            const monthNames = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+                              'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+            document.getElementById('currentMonth').textContent = monthNames[currentMonth] + ' ' + currentYear;
+
+            // Limpiar días anteriores (mantener headers)
+            while (grid.children.length > 7) {
+                grid.removeChild(grid.lastChild);
+            }
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Ajustar primer día (0 = domingo, necesitamos que 0 = lunes)
+            const firstDayAdjusted = (firstDay === 0) ? 6 : firstDay - 1;
+
+            // Añadir días vacíos del mes anterior
+            for (let i = 0; i < firstDayAdjusted; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day disabled';
+                grid.appendChild(emptyDay);
+            }
+
+            // Añadir días del mes
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                const dayDate = new Date(currentYear, currentMonth, day);
+                dayDate.setHours(0, 0, 0, 0);
+
+                dayElement.textContent = day;
+
+                // Solo permitir fechas futuras
+                if (dayDate >= today) {
+                    dayElement.className = 'calendar-day available';
+                    dayElement.onclick = function() { selectDate(day); };
+                } else {
+                    dayElement.className = 'calendar-day disabled';
+                }
+
+                grid.appendChild(dayElement);
+            }
+        }
+
+        // Seleccionar fecha
+        function selectDate(day) {
+            // Remover selección anterior
+            document.querySelectorAll('.calendar-day.selected').forEach(d => {
+                if (d.classList.contains('available')) {
+                    d.classList.remove('selected');
+                }
+            });
+
+            // Seleccionar nueva fecha
+            event.target.classList.add('selected');
+
+            const monthStr = String(currentMonth + 1).padStart(2, '0');
+            const dayStr = String(day).padStart(2, '0');
+            selectedDate = `${currentYear}-${monthStr}-${dayStr}`;
+
+            // Mostrar horarios disponibles
+            showTimeSlots();
+
+            // Actualizar resumen
+            updateSummary();
+        }
+
+        // Mostrar horarios disponibles
+        function showTimeSlots() {
+            const container = document.getElementById('timeSlotsContainer');
+            const slotsGrid = document.getElementById('timeSlots');
+
+            container.style.display = 'block';
+            slotsGrid.innerHTML = '';
+
+            // Horarios de ejemplo (en producción, estos vendrían del backend)
+            const timeSlots = [
+                '08:00', '09:00', '10:00', '11:00', '12:00',
+                '14:00', '15:00', '16:00', '17:00', '18:00'
+            ];
+
+            timeSlots.forEach(time => {
+                const slot = document.createElement('div');
+                slot.className = 'time-slot';
+                slot.textContent = time;
+                slot.onclick = function() { selectTime(time); };
+                slotsGrid.appendChild(slot);
+            });
+        }
+
+        // Seleccionar hora
+        function selectTime(time) {
+            // Remover selección anterior
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.classList.remove('selected');
+            });
+
+            // Seleccionar nueva hora
+            event.target.classList.add('selected');
+            selectedTime = time + ':00';
+
+            // Actualizar resumen
+            updateSummary();
+
+            // Habilitar botón de reserva
+            checkReservationReady();
+        }
+
+        // Actualizar resumen
+        function updateSummary() {
+            const infoBox = document.getElementById('selectedInfo');
+
+            if (selectedDoctor) {
+                document.getElementById('selectedDoctor').textContent = selectedDoctor.nombre;
+            }
+
+            if (selectedDate) {
+                const dateObj = new Date(selectedDate + 'T00:00:00');
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('selectedDate').textContent =
+                    dateObj.toLocaleDateString('es-ES', options);
+            }
+
+            if (selectedTime) {
+                document.getElementById('selectedTime').textContent = selectedTime;
+            }
+
+            if (selectedDoctor && selectedDate && selectedTime) {
+                infoBox.classList.add('show');
+            }
+        }
+
+        // Verificar si está listo para reservar
+        function checkReservationReady() {
+            const btn = document.getElementById('reserveBtn');
+            if (selectedDoctor && selectedDate && selectedTime) {
+                btn.disabled = false;
+
+                // Llenar campos ocultos del formulario
+                document.getElementById('doctorDniInput').value = selectedDoctor.dni;
+                document.getElementById('fechaInput').value = selectedDate;
+                document.getElementById('horaInput').value = selectedTime;
+            } else {
+                btn.disabled = true;
+            }
+        }
+
+        // Navegación de meses
+        function previousMonth() {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            generateCalendar();
+        }
+
+        function nextMonth() {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            generateCalendar();
+        }
+
+        // Inicializar calendario al cargar la página
+        window.onload = function() {
+            // Si hay mensajes de éxito, mostrarlos y limpiar
+            /*[[${success}]]*/
+        };
+    </script>
+</body>
+</html>
